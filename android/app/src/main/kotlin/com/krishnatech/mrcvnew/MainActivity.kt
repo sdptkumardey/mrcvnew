@@ -1,4 +1,4 @@
-package com.example.crsep25
+package com.krishnatech.mrcvnew
 
 import io.flutter.embedding.android.FlutterActivity
 

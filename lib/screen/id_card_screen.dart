@@ -103,7 +103,7 @@ class _IDCardScreenState extends State<IDCardScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Logo
-            Image.asset("images/cr_logo.png", width: 200),
+            Image.asset("images/shyamal-kumar-rajak.png", width: 200),
             const SizedBox(height: 10),
 
             // User Image

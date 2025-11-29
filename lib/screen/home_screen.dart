@@ -107,23 +107,45 @@ class _HomeScreenState extends State<HomeScreen> {
     final rand2 = prefs.getString('rand2') ?? '0';
     final rand3 = prefs.getString('rand3') ?? '0';
 
+    // 🔵 DEBUG LOGS
+    debugPrint("🟣 Loading REPO DATA...");
+    debugPrint("⬆️ API: ${globals.ipAddress}/native_app/repo_date.php?subject=repo&action=load");
+    debugPrint("⬆️ Body → id=$uid, mob=$mob, rand1=$rand1, rand2=$rand2, rand3=$rand3");
+
     final response = await http.post(
       Uri.parse("${globals.ipAddress}/native_app/repo_date.php?subject=repo&action=load"),
       body: {'id': uid, 'mob': mob, 'rand1': rand1, 'rand2': rand2, 'rand3': rand3},
     );
 
+    // Check response
+    debugPrint("⬇️ Repo API Response Length: ${response.body.length}");
+    debugPrint("⬇️ Raw Response: ${response.body}");
+
     final data = jsonDecode(response.body);
 
-    await prefs.setString('rand1', data['rand1']);
-    await prefs.setString('rand2', data['rand2']);
-    await prefs.setString('rand3', data['rand3']);
+    // SAFETY CHECKS
+    if (data == null || data is! Map) {
+      debugPrint("❌ ERROR: Invalid JSON received");
+      setState(() {
+        isLoading = false;
+      });
+      return;
+    }
+
+    // FIX: Convert ints → String
+    await prefs.setString('rand1', data['rand1'].toString());
+    await prefs.setString('rand2', data['rand2'].toString());
+    await prefs.setString('rand3', data['rand3'].toString());
 
     final listData = data['list_data'] as List<dynamic>? ?? [];
+    debugPrint("📦 Rows received from API: ${listData.length}");
+
     if (listData.isNotEmpty) {
       final db = await DBHelper.instance.database;
       await db.delete("repo_data");
 
       const chunkSize = 5000;
+
       for (var i = 0; i < listData.length; i += chunkSize) {
         final end = (i + chunkSize < listData.length) ? i + chunkSize : listData.length;
         final chunk = listData.sublist(i, end);
@@ -157,6 +179,8 @@ class _HomeScreenState extends State<HomeScreen> {
       isLoading = false;
     });
   }
+
+
 
   Future<void> _resetAndReload(BuildContext context) async {
     final db = await DBHelper.instance.database;

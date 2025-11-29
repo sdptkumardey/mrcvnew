@@ -1,15 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:crsep25/screen/home_screen.dart';
 import 'package:crsep25/screen/login_screen.dart';
-import 'package:crsep25/screen/id_card_screen.dart';  // ✅ Import here
+import 'package:crsep25/screen/id_card_screen.dart';
 import 'package:crsep25/screen/sync_service.dart';
-import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-void main() {
+import 'package:screen_protector/screen_protector.dart';
+
+Future<void> main() async {
+  // REQUIRED: Initialize Flutter engine BEFORE calling any plugin
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 🔒 Disable screenshots & screen recording
+  await ScreenProtector.preventScreenshotOn();
+  await ScreenProtector.protectDataLeakageOn();
+
+  // Start the app
   runApp(const MyApp());
-  // Start sync service when app launches
+
+  // Start background sync service after app launch
   SyncService().startSyncTimer();
 }
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -24,12 +35,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'CredSep25',
+      title: 'SKR',
       theme: ThemeData(primarySwatch: Colors.blue),
       routes: {
         '/home': (_) => HomeScreen(),
         '/login': (_) => const LoginScreen(),
-        '/idcard': (_) => const IDCardScreen(),  // ✅ add route
+        '/idcard': (_) => const IDCardScreen(),
       },
       home: FutureBuilder<bool>(
         future: _checkLogin(),
